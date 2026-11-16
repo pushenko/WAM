@@ -1,11 +1,11 @@
 #!/bin/bash
 #
 #SBATCH --job-name=WAMnested         # Specify job name
-#SBATCH --account=TOBESET            # Charge resources on this project account
+#SBATCH --account=ka1298             # Charge resources on this project account
 #SBATCH --partition=compute          # Specify partition name
-#SBATCH --ntasks=128                 # Specify number of parallel tasks
+#SBATCH --ntasks=1                 # Specify number of parallel tasks
 #SBATCH --cpus-per-task=1            # Specify number of CPUs per task: KEEP AT 1 !!!
-#SBATCH --time=00:30:00              # Set a limit on the total run time
+#SBATCH --time=00:05:00              # Set a limit on the total run time
 #SBATCH --output=WAMnested_o%j.log
 #SBATCH --error=WAMnested_e%j.log
 #
@@ -63,6 +63,27 @@ export UCX_UNIFIED_MODE="y"            # JUST for homogeneous jobs on CPUs, do n
 ##export I_MPI_PMI_LIBRARY=/usr/lib64/libpmi2.so
 
 # ===================================================================
+#### LECANTE - NVHPC ####
+#module purge
+#module load nvhpc/24.7-gcc-11.2.0
+#module load openmpi/4.1.5-nvhpc-24.7
+#module load netcdf-c/main-openmpi-4.1.5-nvhpc-24.7
+#module load netcdf-fortran/4.6.1-openmpi-4.1.5-nvhpc-24.7
+
+# - Recommended minimal environmental setting by DKRZ
+#export OMPI_MCA_osc="ucx"
+#export OMPI_MCA_pml="ucx"
+#export OMPI_MCA_btl="self"
+#export UCX_HANDLE_ERRORS="bt"
+#export OMPI_MCA_pml_ucx_opal_mem_hooks=1
+# - Further recommended optimization settings by DKRZ
+#export OMPI_MCA_io="romio321"
+#export UCX_TLS="shm,rc_mlx5,rc_x,self"
+#export UCX_UNIFIED_MODE="y"
+# nvhpc's OpenMPI is CUDA-aware; silence libcuda warnings on CPU nodes
+#export OPAL_PREFIX=$(dirname $(dirname $(which mpirun)))   # relocated nvhpc OpenMPI
+#export OMPI_MCA_opal_cuda_support=0                         # CPU-only run: don't touch CUDA
+#export OMPI_MCA_opal_warn_on_missing_libcuda=0
 
 # limit stacksize ... adjust to your programs need
 # and core file size
@@ -70,13 +91,13 @@ ulimit -s unlimited
 ulimit -c 0
 
 
-WAMDIR='/home/X/USER/PATH/TO/WAM_Cycle7'
+WAMDIR='/work/ka1298/b384016/sprint_WAM4CPU/test_cpu_nvhpc/WAM'
 
 RUNDIR=.
 INDIR=${RUNDIR}/input
 OUTDIR=${RUNDIR}/output
 GRDDIR=${RUNDIR}/grid
-STOREDIR='/work/ACCOUNT/USER/PATH/TO/STOREDIR'
+STOREDIR='/work/ka1298/b384016/sprint_WAM4CPU/test_cpu_nvhpc/WAM/results_intel'
 
 nproc=128
 preproc='y'

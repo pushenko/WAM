@@ -180,10 +180,10 @@ REAL               :: SPRE_SWELL  !! SWELL MEAN SPREAD [DEG].
 !                                                                              !
 ! ---------------------------------------------------------------------------- !
 
-INTERFACE SET_TEST_OPTION
-   MODULE PROCEDURE SET_TEST_OPTION
+INTERFACE SET_TEST_OPTION_P
+   MODULE PROCEDURE SET_TEST_OPTION_P
 END INTERFACE
-PUBLIC SET_TEST_OPTION
+PUBLIC SET_TEST_OPTION_P
 
 INTERFACE SET_INPUT_FILE
    MODULE PROCEDURE SET_INPUT_FILE
@@ -262,7 +262,7 @@ CONTAINS
 !                                                                              !
 ! ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ !
 
-SUBROUTINE SET_TEST_OPTION (TEST)
+SUBROUTINE SET_TEST_OPTION_P (TEST)
 
 ! ---------------------------------------------------------------------------- !
 !                                                                              !
@@ -275,7 +275,7 @@ INTEGER,   INTENT(IN) :: TEST      !! TEST LEVEL
 
 ITEST = MAX(TEST,0)
 
-END SUBROUTINE SET_TEST_OPTION
+END SUBROUTINE SET_TEST_OPTION_P
 
 ! ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ !
 

@@ -71,6 +71,11 @@ USE WAM_OASIS_MODULE,      ONLY: use_oasis_elev_in,use_oasis_curr_in,		& !! ModR
 				 use_oasis_bdy_in,Wam_oasis_rec_boundary,	&
 				 use_oasis_nest_out,wam_oasis_send_nest
 USE WAM_USER_MODULE, ONLY: INPUT_FILE_TYPE, WIND_INPUT_FILE_NAME
+
+use wam_timers_module, only: start_procedure_timer, stop_procedure_timer, &
+&                            initmdl_timer, prepare_wind_timer, &
+&                            wamodel_timer, get_wind_timer, &
+&                            save_output_timer, save_restart_timer, flush_timer
 ! ---------------------------------------------------------------------------- !
 !                                                                              !
 !     LOCAL VARIABLES.                                                         !
@@ -85,11 +90,13 @@ LOGICAL, SAVE :: FRSTIME = .TRUE.   !! FIRST CALL OF WAVEMDL FLAG.
 !     1.  THE FIRST CALL TO WAVEMDL PERFORMS INITIALIZATION.                   !
 !         --------------------------------------------------                   !
 
+call start_procedure_timer (initmdl_timer)  !! START TIMER
 IF (FRSTIME) THEN
    CALL INITMDL
    FRSTIME = .FALSE.
    IF (ITEST.GE.1) WRITE(IU06,*) ' SUB. WAVEMDL: INITMDL DONE'
 END IF
+call stop_procedure_timer (initmdl_timer)  !! STOP TIMER
 
 ! ---------------------------------------------------------------------------- !
 !                                                                              !
@@ -98,7 +105,7 @@ END IF
 
 !     2.1  REFORMAT WINDS TO MODEL GRID.                                       !
 !          -----------------------------                                       !
-
+call start_procedure_timer (prepare_wind_timer)  !! START TIMER
 IF(use_oasis_wind_in) THEN                           !! ModR04: Include OASIS !!
    WRITE(IU06,*) ' SUB. WAVEMDL: Oasis run'
    WRITE(IU06,*) '      wind fields:'
@@ -107,7 +114,7 @@ ELSE
    CALL PREPARE_WIND(INPUT_FILE_TYPE, WIND_INPUT_FILE_NAME)
    IF (ITEST.GE.1) WRITE(IU06,*) ' SUB. WAVEMDL: PREPARE_WIND DONE'
 END IF
-
+call stop_procedure_timer (prepare_wind_timer)  !! STOP TIMER
 !     2.2  REFORMAT TOPO DATA TO MODEL GRID.                                   !
 !          ---------------------------------                                   !
 
@@ -137,8 +144,9 @@ IF(use_oasis_bdy_in)   CALL Wam_oasis_rec_boundary(CDTPRO) !! ModR04+ModR07: Inc
 
 !     2.4  INTEGRATE THE WAVE SPECTRA FORWARD IN TIME.                         !
 !          -------------------------------------------                         !
-
+call start_procedure_timer (wamodel_timer)  !! START TIMER
 CALL WAMODEL
+call stop_procedure_timer (wamodel_timer)  !! STOP TIMER
 IF (ITEST.GE.1)  WRITE(IU06,*) ' SUB. WAVEMDL: WAMODEL DONE'
 
 END SUBROUTINE WAVEMDL

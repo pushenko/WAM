@@ -683,6 +683,9 @@ SUBROUTINE PROPAGS (F3)
 !     INTERFACE VARIABLES.                                                     !
 !     --------------------                                                     !
 
+USE WAM_TIMERS_MODULE,  ONLY: start_procedure_timer, stop_procedure_timer, & 
+&                             mpi_propag_time, tpropags_time
+
 IMPLICIT NONE
 
 REAL,    INTENT(INOUT)   :: F3(NIJS:NIJL,KL,ML)     !! SPECTRUM AT TIME T+DELT.
@@ -706,10 +709,15 @@ allocate (f1(ninf-1:nsup,1:kl,1:ml))
 DO I = 1, COUNTER
 
    F1(nijs:nijl,:,:) = F3(:,:,:)           !! COPY INPUT SPECTRA
-     
+   
+   call stop_procedure_timer (tpropags_time)  !! STOP TIMER
+   call start_procedure_timer (mpi_propag_time)  !! START TIMER
+
    call mpi_exchng (f1(ninf:nsup,:,:))
    call mpi_barrier (localcomm, ierr)      !! ModR04: MPI_COMM_WORLD->localcomm
+   call stop_procedure_timer (mpi_propag_time)   !! STOP TIMER
 
+   call start_procedure_timer (tpropags_time)  !! START TIMER
    F1(ninf-1,:,:) = 0.                     !! SPECTRUM AT LAND TO ZERO.
     
 ! ---------------------------------------------------------------------------- !

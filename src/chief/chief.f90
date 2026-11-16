@@ -92,6 +92,12 @@ USE WAM_GENERAL_MODULE,ONLY: ABORTCASE  !! ALSO TERMINATE MPI(1) OR OASIS(2)    
 use wam_netcdf_input_reader, only: close_netcdf_file
 USE WAM_USER_MODULE,   ONLY: INPUT_FILE_TYPE
 
+USE WAM_TIMERS_MODULE, ONLY: tpropags_time, implsch_time, &
+&                            initialize_timers, finalize_timers, &
+&                            start_procedure_timer, stop_procedure_timer, &
+&                            initialization_timer, wavemdl_timer, finaliziation_timer
+
+
 IMPLICIT NONE 
 !INCLUDE 'mpif.h' !! ModR08
 
@@ -106,6 +112,9 @@ character (len=80), dimension (1) :: logfilename
 
 ! ---------------------------------------------------------------------------- !
 !
+call initialize_timers()
+
+call start_procedure_timer(initialization_timer)  !! ModR08: Add initialization timer
 CALL Wam_oasis_init_comp   !! ModR04: Include OASIS
 IF(USE_OASIS)THEN
   ABORTCASE=2
@@ -150,6 +159,8 @@ write (iu06,*) ' +++ rank of local process      : ', pelocal
 write (iu06,*) ' +++ total number of processors : ', petotal
 write (iu06,*) 
 
+call stop_procedure_timer(initialization_timer)  
+
 ! ---------------------------------------------------------------------------- !
 !
 !*    2. CALLS TO WAVEMDL UNTIL MODEL DATE REACHES END DATE. EACH CALL 
@@ -157,17 +168,23 @@ write (iu06,*)
 !*       OR ONE SOURCE FUNCTION TIMESTEP WHAT EVER IS LONGER.
 !        ----------------------------------------------------------------
 
+
+call start_procedure_timer(wavemdl_timer)  !! ModR08: Add wavemdl timer
 DO WHILE (CDTPRO<CDATEE)
    CALL WAVEMDL
 END DO
+call stop_procedure_timer(wavemdl_timer)  !! ModR08: Add wavemdl timer
 
+call start_procedure_timer(finaliziation_timer)  !! ModR08: Add finalization timer
 IF (INPUT_FILE_TYPE == 2) CALL close_netcdf_file()
 
 TIME = MPI_WTIME()-TIME0
 IF(use_oasis)THEN                !! ModR04: Include OASIS
   CALL Wam_oasis_terminate(ierr)
 ELSE
+  call stop_procedure_timer(finaliziation_timer)  !! ModR08: Add finalization timer
   call MPI_barrier(localcomm, ierr)
+  call finalize_timers()
   call MPI_finalize (ierr)
 ENDIF                            !! End ModR04
 if (ierr==0) then
@@ -176,6 +193,7 @@ if (ierr==0) then
 else
    write (iu06,*) ' +++ error : finalize MPI ! '
 endif
+
 
 ! ---------------------------------------------------------------------------- !
 !

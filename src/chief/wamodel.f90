@@ -247,6 +247,14 @@ USE WAM_OASIS_MODULE,         ONLY: & !! ModR04: Include OASIS
         WAM_OASIS_REC_ATMO,         & !! GETS A NEW WIND FIELD FROM COUPLER
 	WAM_OASIS_REC_BOUNDARY,     & !! GETS BOUNDARY SPECTRA FROM COUPLER
 	WAM_OASIS_SEND_NEST	      !! SENDS BOUNDARY SPECTRA TO COUPLER
+
+use wam_timers_module,        only:   tpropags_time, implsch_time,&
+&       start_procedure_timer, stop_procedure_timer, &
+&       mpi_propag_time, initmdl_timer, prepare_wind_timer, wamodel_timer, &
+&       get_wind_timer, save_output_timer, save_restart_timer, flush_timer, &
+&       source_output_timer, boundary_input_timer, put_dry_timer, &
+&       boundary_output_timer
+
 ! ---------------------------------------------------------------------------- !
 !                                                                              !
 !     MODULE VARIABLES.                                                        !
@@ -389,10 +397,11 @@ PROP: DO KADV = 1,NADV
 
 !     1.3 COMPUTE OF PROPAGATION.                                              !
 !         -----------------------                                              !
-
+call start_procedure_timer(tpropags_time)
     IF (.NOT. ONE_POINT) THEN
        CALL PROPAGS (FL3)
     END If
+call stop_procedure_timer(tpropags_time)
 
 !     1.4 SOURCE INTEGRATION AND LOOP.                                         !
 !         -----------------------------                                        !
@@ -409,19 +418,22 @@ PROP: DO KADV = 1,NADV
          WRITE(IU06,*) '   SUB. WAMODEL: START OF SOURCE INTEGRATION AT ',     &
 &                      'CDTSOU = ',CDTSOU
       END IF
-
+      call start_procedure_timer(get_wind_timer)
       IF(use_oasis_wind_in)THEN                !! ModR04: Include OASIS
          CALL Wam_oasis_rec_atmo(CDTPRO)       !! ModR04 !! ModR07: Add time parameter
       ELSE IF (CDTSOE.GE.CDATEWO) THEN         !! NEW WINDS IF NEEDED
          CALL GET_WIND (CDATEWO)
       END IF
+      call stop_procedure_timer(get_wind_timer)
+      call start_procedure_timer(implsch_time)
 
       CALL IMPLSCH (FL3, U10, UDIR, TAUW, USTAR, Z0, ROAIRN, WSTAR,            &
 &                          DEPTH(NIJS:NIJL), INDEP(NIJS:NIJL))
+      call stop_procedure_timer(implsch_time)
 
 !     1.4a SOURCE OUTPUT.                                                      !! ModR05: Include SRC-OUT
 !          --------------                                                      !
-
+      call start_procedure_timer(source_output_timer)
       WRITE (IU06,*) '    WAMODEL: IMPLSCH DONE'
       FLUSH(IU06)
 	  CALL SAVE_SOURCE(fl3,8)
@@ -433,20 +445,21 @@ PROP: DO KADV = 1,NADV
             WRITE (IU06,*) '   SUB. WAMODEL: SOURCE_OUTPUT DONE '
 	 END IF
       END IF                                                                   !! End ModR05
-
+      call stop_procedure_timer(source_output_timer)
       CDTSOU = CDTSOE                     !! UPDATE SOURCE TIME.
       CALL INCDATE (CDTSOE,IDELT)
 
    END DO PHYSICS
 
+   call start_procedure_timer(flush_timer)
    IF (ITEST.GE.2) then
       WRITE(IU06,*)  '   SUB. WAMODEL: SOURCE INTEGRATION FINISHED'
       CALL FLUSH1 (IU06)
    ENDIF
-
+   call stop_procedure_timer(flush_timer)
 !     1.5 INPUT OF BOUNDARY VALUES.                                            !
 !         -------------------------                                            !
-
+   call start_procedure_timer(boundary_input_timer)
    IF(use_oasis_bdy_in)THEN         !! ModR04: Include OASIS
       CALL Wam_oasis_rec_boundary(CDTPRO_S)   !! ModR04 !! ModR07: Add time parameter
    ELSE IF (FINE) THEN
@@ -455,7 +468,7 @@ PROP: DO KADV = 1,NADV
          WRITE(IU06,*) '   SUB. WAMODEL: BOUNDARY VALUES (FINE GRID) INSERTED'
       END IF
    END IF
-
+   call stop_procedure_timer(boundary_input_timer)
 !     1.6 SET SPECTRA AT ICE POINTS TO ZERO.                                   !
 !         ----------------------------------                                   !
 
@@ -476,12 +489,12 @@ PROP: DO KADV = 1,NADV
 
 !     1.7 SET SPECTRA AT DRY POINTS TO ZERO.                                   !
 !         ----------------------------------                                   !
-
+   call start_procedure_timer(put_dry_timer)
    IF (SHALLOW_RUN) THEN
       CALL PUT_DRY (FL3, 0.)
       IF (ITEST.GE.2) WRITE(IU06,*) '   SUB. WAMODEL: DRY INSERTED'
    END IF
-
+   call stop_procedure_timer(put_dry_timer)
 ! ---------------------------------------------------------------------------- !
 !                                                                              !
 !     3.0  DATA ASSIMILATION.                                                  !
@@ -505,7 +518,7 @@ PROP: DO KADV = 1,NADV
      
 !     1.7 OUTPUT OF BOUNDARY POINTS.                                           !
 !        --------------------------                                            !
-
+call start_procedure_timer(boundary_output_timer)
    IF (COARSE) THEN
       IF (CDT_B_OUT.EQ.CDTPRO) THEN
          CALL BOUNDARY_OUTPUT
@@ -515,10 +528,10 @@ PROP: DO KADV = 1,NADV
       END IF
    END IF
    if(use_oasis_nest_out)call wam_oasis_send_nest !! ModR04: Include OASIS
-
+call stop_procedure_timer(boundary_output_timer)
 !     1.8 MODEL OUTPUT TO DISK AND/OR PRINTED.                                 !
 !         ------------------------------------                                 !
-
+call start_procedure_timer(save_output_timer)
    IF (CDTINTT.EQ.CDTPRO .OR. CDTSPT.EQ.CDTPRO) THEN
       CALL MODEL_OUTPUT_CONTROL (fl3, iu20, iu25)
 
@@ -532,20 +545,22 @@ PROP: DO KADV = 1,NADV
    ELSE IF (USE_OASIS_FORCE_OUTPUT) THEN    !! ModR04: Include OASIS
       CALL MODEL_OUTPUT_CONTROL (fl3, 0, 0) !! ModR04
    END IF
-
+call stop_procedure_timer(save_output_timer)
 !     1.9 SAVE RECOVERY FILES WHEN TIME REACHES THE SAVE DATE.                 !
 !         ----------------------------------------------------                 !
-
+call start_procedure_timer(save_restart_timer)
    if (cdt_res==cdtpro.and.cdt_res<=cdtstop) call save_restart_file('0')       !! ModR07: Debug option for restart file writing
-
+call stop_procedure_timer(save_restart_timer)
+   
 
 !     1.10 PRINT TIME.                                                         !
 !          -----------                                                         !
-
+call start_procedure_timer(flush_timer)
    WRITE (IU06,'(/,3X,''!!!!!!!!!!!!!! WAVE FIELDS INTEGRATED DATE IS: '',    &
 &                A14,''  !!!!!!!!!!!!!! '')') CDTPRO
 
    call flush1 (iu06)
+call stop_procedure_timer(flush_timer)
 END DO PROP
 
 ! ---------------------------------------------------------------------------- !

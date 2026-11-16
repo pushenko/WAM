@@ -117,6 +117,7 @@ $(OBJDIR)/read_preproc_user.o
 # Objects for wam
 WAM_OBJS = \
 $(OBJDIR)/wam_file_module.o \
+$(OBJDIR)/wam_timers_module.o \
 $(OBJDIR)/wam_coordinate_module.o \
 $(OBJDIR)/wam_general_module.o \
 $(OBJDIR)/wam_grid_module.o \
@@ -287,6 +288,7 @@ $(OBJDIR)/read_grid_file.o
 PNCDF_OBJS = \
 $(OBJDIR)/wam_mpi_module.o \
 $(OBJDIR)/wam_file_module.o \
+$(OBJDIR)/wam_timers_module.o \
 $(OBJDIR)/wam_coordinate_module.o \
 $(OBJDIR)/wam_general_module.o \
 $(OBJDIR)/wam_grid_module.o \

@@ -164,7 +164,15 @@ LOGICAL, SAVE :: FRSTIME = .TRUE.
 INTEGER :: IJ
 INTEGER, SAVE, ALLOCATABLE, DIMENSION(:) :: I1, I2, K1, K2
 REAL,    SAVE ,ALLOCATABLE, DIMENSION(:) :: DI, DK
-
+!INTEGER :: NX_IN  =-1      !! NUMBER OF LONGITUDES.
+!INTEGER :: NY_IN  =-1      !! NUMBER OF LATITUDES.
+!LOGICAL :: PER =.FALSE.    !! .TRUE. IF PERIODIC GRID.                           !! 1 = USTAR;  2 = USTRESS; 3 = U10
+!INTEGER :: DX_IN  =-1      !! STEPSIZE BETWEEN LONGITUDES [M_SEC].
+!INTEGER :: DY_IN  =-1      !! STEPSIZE BETWEEN LATITUDES [M_SEC].
+!INTEGER :: SOUTH_IN =-1    !! SOUTH LATITUDE OF GRID [M_SEC].
+!INTEGER :: NORTH_IN =-1    !! NORTH LATITUDE OF GRID [M_SEC].!
+!INTEGER :: WEST_IN =-1     !! WEST LONGITUDE OF GRID [M_SEC].
+!INTEGER :: EAST_IN =-1     !! EAST LONGITUDE OF GRID [M_SEC].
 ! ---------------------------------------------------------------------------- !
 !                                                                              !
 !     1. INITIALIZE INTERPOLATION WEIGHTS.                                     !

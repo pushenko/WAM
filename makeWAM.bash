@@ -110,6 +110,23 @@ elif [ "$1" == levante-GCC ]; then
         export LDOPT="${NCDFIN} ${NCDFLIB} ${NCDFFLAGS}"
         #export LDOPT="${NCDFIN} ${NCDFLIB} ${NCDFFLAGS} ${HDF5IN} ${HDF5LIB} ${HDFFLAGS}"
 
+elif [ "$1" == levante-nvhpc ]; then
+        #### LEVANTE - NVHPC (CPU) ####
+        module purge
+        module load nvhpc/24.7-gcc-11.2.0
+        module load openmpi/4.1.5-nvhpc-24.7
+        module load netcdf-c/main-openmpi-4.1.5-nvhpc-24.7
+        module load netcdf-fortran/4.6.1-openmpi-4.1.5-nvhpc-24.7
+        
+
+        export FC=mpifort
+        export FFLAGS="-O2 -Mnofma -cpp " #"-O0 -g -traceback -Mbounds"
+        #export FFLAGS="-I${NETCDFF_ROOT}/include -g -O2 -Mrecursive -Mallocatable=03 -Mstack_arrays -Minfo=inline -Mnofma"
+        NCDFDIR=/sw/spack-levante/netcdf-fortran-4.6.1-hf3h75
+        NCDFIN=-I${NCDFDIR}/include
+        NCDFLIB="-L${NCDFDIR}/lib -Wl,-rpath,${NCDFDIR}/lib"
+        NCDFFLAGS=-lnetcdff
+        export LDOPT="${NCDFIN} ${NCDFLIB} ${NCDFFLAGS}"
 
 elif [ "$1" == oman_nw ]; then
         #### OMAN - oneAPI ####
@@ -169,7 +186,7 @@ fi
 #===============================================================================
 (cd src/chief
  #-> 'SWAMP' Test case
- ln -sf read_wind_input_arno.f90     read_wind_input.f90
+ ln -sf read_wind_input_DWD.f90     read_wind_input.f90
  ln -sf read_boundary_input_arno.f90 read_boundary_input.f90
  ln -sf read_topo_input_arno.f90     read_topo_input.f90
  ln -sf read_current_input_arno.f90  read_current_input.f90

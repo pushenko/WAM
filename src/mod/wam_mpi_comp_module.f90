@@ -125,7 +125,7 @@ public mpi_gather_oifl               !! onto all processes
 
 interface mpi_gather_cfl
    module procedure mpi_gather_cfl  !! broadcast of number contained
-end interface                       !! in array field stored on process irank
+end interface                       !! in array field stored on process irankipfgtbl
 public mpi_gather_cfl               !! onto all processes 
 
 
