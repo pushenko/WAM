@@ -769,7 +769,7 @@ end if
 !     6. Correct output text of directions if requested.                       !
 !        -----------------------------------------------                       !
 
-if (PFLAG20 .and. .not.(orientation_of_directions)) then
+if (NFLAG20 .and. .not.(orientation_of_directions)) then
    
    call params%set_long_name("Wind degrees from north",id=2)
    call params%set_standard_name("wind_from_direction",id=2)
