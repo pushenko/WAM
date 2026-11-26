@@ -90,6 +90,28 @@ elif [ "$1" == levante-oneAPI ]; then
         #export LDOPT="${NCDFIN} ${NCDFLIB} ${NCDFFLAGS} ${HDF5IN} ${HDF5LIB} ${HDFFLAGS}"
 
 
+elif [ "$1" == levante-oneAPI2025 ]; then
+        #### LEVANTE - oneAPI (NAAM) ####
+        module purge
+        module load intel-oneapi-compilers/2025.3.2-gcc-13.4.0
+        module load openmpi/5.0.10-oneapi-2025.3.2
+        module load netcdf-c/4.10.0-openmpi-5.0.10-oneapi-2025.3.2
+        module load netcdf-fortran/4.6.2-openmpi-5.0.10-oneapi-2025.3.2
+ 
+        export FC=mpifort
+        export FFLAGS="-heap-arrays 64 -fp-model precise" #"-heap-arrays 64 -g -traceback -check bounds"
+        NCDFDIR=/sw/spack-levante/netcdf-fortran-4.6.2-yuo6bc
+        NCDFIN=-I${NCDFDIR}/include
+        NCDFLIB="-L${NCDFDIR}/lib -Wl,-rpath,${NCDFDIR}/lib"
+        NCDFFLAGS=-lnetcdff
+        #HDF5DIR=/sw/spack-levante/hdf5-1.12.1-jmeuy3
+        #HDF5IN=-I${HDF5DIR}/include
+        #HDF5LIB=-L${HDF5DIR}/lib
+ 
+        export LDOPT="${NCDFIN} ${NCDFLIB} ${NCDFFLAGS}"
+        #export LDOPT="${NCDFIN} ${NCDFLIB} ${NCDFFLAGS} ${HDF5IN} ${HDF5LIB} ${HDFFLAGS}"
+
+
 elif [ "$1" == levante-GCC ]; then
         #### LEVANTE - GCC ####
         module purge
